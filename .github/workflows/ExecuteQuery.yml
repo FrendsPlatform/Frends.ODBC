@@ -38,5 +38,4 @@ jobs:
         sudo dpkg -i /tmp/packages-microsoft-prod.deb
         sudo apt-get update
         sudo ACCEPT_EULA=Y apt-get install -y msodbcsql18
-    # Org secrets/vars (BADGE_SERVICE_API_KEY, FSP_*) are read by the pipeline.
     secrets: inherit
