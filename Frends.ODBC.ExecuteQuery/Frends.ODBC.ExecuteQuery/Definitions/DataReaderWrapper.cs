@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Data.Odbc;
 using System.Threading.Tasks;
 
@@ -9,81 +9,93 @@ namespace Frends.ODBC.ExecuteQuery.Definitions
     /// </summary>
     public class DataReaderWrapper : IAsyncDisposable
     {
-        private readonly OdbcDataReader _reader;
+        private readonly OdbcDataReader reader;
 
         internal DataReaderWrapper(OdbcDataReader reader)
         {
-            _reader = reader;
+            this.reader = reader;
         }
-
-        /// <summary>
-        /// Advances the reader to the next record.
-        /// </summary>
-        public bool Read()
-        {
-            return _reader.Read();
-        }
-
-        /// <summary>
-        /// Gets the value of the specified column.
-        /// </summary>
-        public object GetValue(int ordinal)
-        {
-            return _reader.GetValue(ordinal);
-        }
-
-        /// <summary>
-        /// Populates an array of objects with the column values of the current row.
-        /// </summary>
-        public int GetValues(object[] values)
-        {
-            return _reader.GetValues(values);
-        }
-
-        /// <summary>
-        /// Gets the name of the column at the specified ordinal.
-        /// </summary>
-        public string GetName(int ordinal)
-        {
-            return _reader.GetName(ordinal);
-        }
-
-        /// <summary>
-        /// Gets a value indicating whether the specified column contains a null value.
-        /// </summary>
-        public bool IsDBNull(int ordinal)
-        {
-            return _reader.IsDBNull(ordinal);
-        }
-
-        /// <summary>
-        /// Gets the value of the specified column by ordinal.
-        /// </summary>
-        public object this[int ordinal] => _reader[ordinal];
-
-        /// <summary>
-        /// Gets the value of the specified column by name.
-        /// </summary>
-        public object this[string name] => _reader[name];
 
         /// <summary>
         /// Gets the number of columns in the current row.
         /// </summary>
         /// <example>5</example>
-        public int FieldCount => _reader.FieldCount;
+        public int FieldCount => reader.FieldCount;
+
+        /// <summary>
+        /// Gets the value of the specified column by ordinal.
+        /// </summary>
+        /// <param name="ordinal">Zero-based column ordinal.</param>
+        public object this[int ordinal] => reader[ordinal];
+
+        /// <summary>
+        /// Gets the value of the specified column by name.
+        /// </summary>
+        /// <param name="name">Column name.</param>
+        public object this[string name] => reader[name];
+
+        /// <summary>
+        /// Advances the reader to the next record.
+        /// </summary>
+        /// <returns>True if there are more rows; otherwise false.</returns>
+        public bool Read()
+        {
+            return reader.Read();
+        }
+
+        /// <summary>
+        /// Gets the value of the specified column.
+        /// </summary>
+        /// <param name="ordinal">Zero-based column ordinal.</param>
+        /// <returns>The value of the column.</returns>
+        public object GetValue(int ordinal)
+        {
+            return reader.GetValue(ordinal);
+        }
+
+        /// <summary>
+        /// Populates an array of objects with the column values of the current row.
+        /// </summary>
+        /// <param name="values">Array to copy the column values into.</param>
+        /// <returns>The number of values copied into the array.</returns>
+        public int GetValues(object[] values)
+        {
+            return reader.GetValues(values);
+        }
+
+        /// <summary>
+        /// Gets the name of the column at the specified ordinal.
+        /// </summary>
+        /// <param name="ordinal">Zero-based column ordinal.</param>
+        /// <returns>The name of the column.</returns>
+        public string GetName(int ordinal)
+        {
+            return reader.GetName(ordinal);
+        }
+
+        /// <summary>
+        /// Gets a value indicating whether the specified column contains a null value.
+        /// </summary>
+        /// <param name="ordinal">Zero-based column ordinal.</param>
+        /// <returns>True if the column value is null; otherwise false.</returns>
+        public bool IsDbNull(int ordinal)
+        {
+            return reader.IsDBNull(ordinal);
+        }
 
         /// <summary>
         /// Releases all resources used by the DataReader.
         /// </summary>
         /// <example>await result.DisposeAsync()</example>
+        /// <returns>A task that represents the asynchronous dispose operation.</returns>
         public async ValueTask DisposeAsync()
         {
-            if (_reader != null)
+            if (reader != null)
             {
-                await _reader.DisposeAsync();
+                await reader.DisposeAsync();
             }
+
             GC.SuppressFinalize(this);
         }
     }
-
 }

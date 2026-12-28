@@ -1,4 +1,4 @@
-﻿namespace Frends.ODBC.ExecuteQuery.Definitions;
+namespace Frends.ODBC.ExecuteQuery.Definitions;
 
 /// <summary>
 /// Execute types.
@@ -23,7 +23,7 @@ public enum ExecuteTypes
     /// <summary>
     /// Executes the query, and returns an object that can iterate over the entire result set.
     /// </summary>
-    ExecuteReader
+    ExecuteReader,
 }
 
 public enum OutputMode

@@ -1,30 +1,36 @@
 # Frends.ODBC.ExecuteQuery
+
 Frends Task to execute ODBC query.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT) 
-[![Build](https://github.com/FrendsPlatform/Frends.ODBC/actions/workflows/ExecuteQuery_build_and_test_on_main.yml/badge.svg)](https://github.com/FrendsPlatform/Frends.ODBC/actions)
-![Coverage](https://app-github-custom-badges.azurewebsites.net/Badge?key=FrendsPlatform/Frends.ODBC/Frends.ODBC.ExecuteQuery|main)
+[![Build status](https://github.com/FrendsPlatform/Frends.ODBC/actions/workflows/ExecuteQuery.yml/badge.svg)](https://github.com/FrendsPlatform/Frends.ODBC/actions/workflows/ExecuteQuery.yml)
+![Code Coverage](https://app-github-custom-badges.azurewebsites.net/Badge?key=FrendsPlatform/Frends.ODBC/Frends.ODBC.ExecuteQuery|main)
+[![Repository License](https://img.shields.io/github/license/FrendsPlatform/Frends.ODBC?label=License)](https://github.com/FrendsPlatform/Frends.ODBC/blob/main/LICENSE)
 
-# Installing
+## Installing
 
 You can install the Task via Frends UI Task View.
 
 ## Building
 
+### Clone a copy of the repository
 
-Rebuild the project
+`git clone https://github.com/FrendsPlatform/Frends.ODBC.git`
+
+### Build the project
 
 `dotnet build`
 
-Run tests
+### Run tests
 
-`docker-compose -f ./Frends.ODBC.ExecuteQuery.Tests/DB/docker-compose.yml up -d && sudo -i && sudo apt-get update && sudo apt-get -y install dos2unix && sudo dos2unix ./_build/prebuild_script.sh && chmod 777 ./_build/prebuild_script.sh && ./_build/prebuild_script.sh`
+The tests start SQL Server in a Docker container automatically (Testcontainers), so no manual setup is needed, but the machine running them needs:
+
+- Docker (Linux containers)
+- A SQL Server ODBC driver: [ODBC Driver 18 or 17 for SQL Server](https://learn.microsoft.com/sql/connect/odbc/download-odbc-driver-for-sql-server), or the legacy `SQL Server` driver shipped with Windows
+
+Run the tests
 
 `dotnet test`
 
-After tests:
-
-
-Create a NuGet package
+### Create a NuGet package
 
 `dotnet pack --configuration Release`

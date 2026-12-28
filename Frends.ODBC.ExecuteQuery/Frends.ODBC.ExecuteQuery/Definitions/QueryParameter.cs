@@ -1,4 +1,4 @@
-﻿namespace Frends.ODBC.ExecuteQuery.Definitions;
+namespace Frends.ODBC.ExecuteQuery.Definitions;
 
 /// <summary>
 /// QueryParameter.

@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 
 namespace Frends.ODBC.ExecuteQuery.Definitions;
@@ -24,11 +24,20 @@ public class Options
     public string ErrorMessageOnFailure { get; set; } = string.Empty;
 
     /// <summary>
-    /// Number of seconds for the operation to complete before it times out.
+    /// Number of seconds for the operation to complete before it times out. It counts only for command execution, withuot connection time etc.
     /// </summary>
     /// <example>60</example>
     [DefaultValue(60)]
     public int CommandTimeoutSeconds { get; set; }
+
+    /// <summary>
+    /// Maximum number of seconds the whole Task may run (connecting, executing the query, reading the result and converting it to JToken).
+    /// When exceeded, the Task is cancelled and fails with a timeout error.
+    /// 0 means no limit.
+    /// </summary>
+    /// <example>300</example>
+    [DefaultValue(0)]
+    public int CancelAfterSeconds { get; set; }
 
     /// <summary>
     /// Output mode. Default is JToken.
