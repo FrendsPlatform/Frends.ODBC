@@ -236,8 +236,25 @@ public class FunctionalTests
         stopwatch.Stop();
 
         Assert.That(result.Success, Is.False, $"Task did not time out and succeeded after {stopwatch.Elapsed}.");
-        Assert.That(result.Error.Message, Is.Not.Empty);
+        Assert.That(result.Error.Message, Does.Contain("timeout"));
         Assert.That(stopwatch.Elapsed, Is.LessThan(TimeSpan.FromSeconds(5)), $"Task ran for {stopwatch.Elapsed}.");
+    }
+
+    [Test]
+    public async Task ShouldReturnFailure_WhenCancelAfterExceedsSupportedTimeout()
+    {
+        var input = new Input();
+        var options = new Options
+        {
+            CancelAfterSeconds = 4294968,
+            ThrowErrorOnFailure = false,
+            ErrorMessageOnFailure = "Configured failure",
+        };
+
+        var result = await ODBC.ExecuteQuery(input, options, default);
+
+        Assert.That(result.Success, Is.False);
+        Assert.That(result.Error.Message, Does.Contain("Configured failure"));
     }
 
     [Test]
@@ -247,7 +264,7 @@ public class FunctionalTests
         var options = new Options { CommandTimeoutSeconds = 30, CancelAfterSeconds = 2, ThrowErrorOnFailure = true };
 
         var stopwatch = Stopwatch.StartNew();
-        var ex = await Assert.CatchAsync<Exception>(() => ODBC.ExecuteQuery(input, options, default));
+        var ex = await Assert.CatchAsync<TimeoutException>(() => ODBC.ExecuteQuery(input, options, default));
         stopwatch.Stop();
 
         Assert.That(ex, Is.Not.Null);

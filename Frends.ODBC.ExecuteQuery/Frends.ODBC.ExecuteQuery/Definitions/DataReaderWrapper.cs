@@ -78,7 +78,7 @@ namespace Frends.ODBC.ExecuteQuery.Definitions
         /// </summary>
         /// <param name="ordinal">Zero-based column ordinal.</param>
         /// <returns>True if the column value is null; otherwise false.</returns>
-        public bool IsDbNull(int ordinal)
+        public bool IsDBNull(int ordinal)
         {
             return reader.IsDBNull(ordinal);
         }

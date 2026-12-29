@@ -30,12 +30,8 @@ public static class ODBC
         [PropertyTab] Options options,
         CancellationToken cancellationToken)
     {
-        using var cancelAfterSource = options.CancelAfterSeconds > 0
-            ? new CancellationTokenSource(TimeSpan.FromSeconds(options.CancelAfterSeconds))
-            : new CancellationTokenSource();
-        using var linkedSource =
-            CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, cancelAfterSource.Token);
-        var token = linkedSource.Token;
+        using var cancelAfterSource = new CancellationTokenSource();
+        CancellationTokenSource linkedSource = null;
 
         OdbcConnection connection = null;
         OdbcCommand command = null;
@@ -43,6 +39,12 @@ public static class ODBC
 
         try
         {
+            if (options.CancelAfterSeconds > 0)
+                cancelAfterSource.CancelAfter(TimeSpan.FromSeconds(options.CancelAfterSeconds));
+
+            linkedSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, cancelAfterSource.Token);
+            var token = linkedSource.Token;
+
             connection = new OdbcConnection(input.ConnectionString);
             if (options.CancelAfterSeconds > 0)
                 connection.ConnectionTimeout = Math.Min(connection.ConnectionTimeout, options.CancelAfterSeconds);
@@ -80,9 +82,22 @@ public static class ODBC
 
             return result;
         }
+        catch (Exception ex) when (cancellationToken.IsCancellationRequested)
+        {
+            var cancellationException = ex is OperationCanceledException
+                ? ex
+                : new OperationCanceledException("The operation was canceled by the caller.", ex, cancellationToken);
+            return cancellationException.Handle(options);
+        }
+        catch (Exception ex) when (cancelAfterSource.IsCancellationRequested)
+        {
+            return new TimeoutException(
+                $"Operation timeout: exceeded CancelAfterSeconds ({options.CancelAfterSeconds}).",
+                ex).Handle(options);
+        }
         catch (Exception ex)
         {
-            return ex.Handle(options, throwCanceled: !cancelAfterSource.IsCancellationRequested);
+            return ex.Handle(options);
         }
         finally
         {
@@ -96,6 +111,8 @@ public static class ODBC
             {
                 OdbcConnection.ReleaseObjectPool();
             }
+
+            linkedSource?.Dispose();
         }
     }
 
