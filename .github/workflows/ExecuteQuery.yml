@@ -1,0 +1,41 @@
+name: ExecuteQuery
+
+# contents: write is needed for the release; the pipeline lowers it to read for every job except release.
+permissions:
+  contents: write
+
+on:
+  push:
+    paths:
+      - 'Frends.ODBC.ExecuteQuery/**'
+      - '.github/workflows/ExecuteQuery.yml'
+  workflow_dispatch:
+    inputs:
+      workflow_mode:
+        description: 'Workflow mode: "work" builds, tests and publishes to the TEST feed, "main" builds, tests, publishes to the MAIN feed and creates a GitHub release, "release" builds (test are skipped), publishes to the MAIN feed and creates a GitHub release. "main" and "release" can be run only from the default branch.'
+        type: choice
+        required: true
+        default: work
+        options:
+          - work
+          - main
+          - release
+
+jobs:
+  pipeline:
+    uses: FrendsPlatform/FrendsTasks/.github/workflows/official_task_pipeline.yml@main
+    with:
+      # Empty on push; the pipeline then derives the mode from the branch (default branch -> main, otherwise work).
+      workflow_mode: ${{ inputs.workflow_mode }}
+      # Tests run SQL Server in a Linux container (Testcontainers), which Windows runners cannot host.
+      os: lin
+      workdir: Frends.ODBC.ExecuteQuery
+      # Tests need a SQL Server ODBC driver on the runner, ubuntu-latest does not ship one.
+      pretest_command: |
+        $ErrorActionPreference = 'Stop'
+        $PSNativeCommandUseErrorActionPreference = $true
+        curl -fsSL -o /tmp/packages-microsoft-prod.deb "https://packages.microsoft.com/config/ubuntu/$(lsb_release -rs)/packages-microsoft-prod.deb"
+        sudo dpkg -i /tmp/packages-microsoft-prod.deb
+        sudo apt-get update
+        sudo ACCEPT_EULA=Y apt-get install -y msodbcsql18
+    secrets: inherit
