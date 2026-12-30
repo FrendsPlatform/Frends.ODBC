@@ -1,6 +1,6 @@
 # Changelog
 
-## [4.1.0] - 2026-12-28
+## [5.0.0] - 2026-12-28
 ### Added
 - Added `CancelAfterSeconds` option which limits the execution time of the whole Task (connecting, executing the query, reading the result and converting it to JToken). Default 0 means no limit.
 - Add .net10 target framework.
@@ -8,6 +8,7 @@
 ### Fixed
 - Cancellation of the Task now also interrupts reading of the result set. Previously the cancellation token was ignored while the rows were being read.
 - Connection and command are now disposed also when the Task fails.
+- **[Breaking Change]** Original exception in now thrown instead of wrapping it in a new exception.
 
 ## [4.0.0] - 2026-08-17
 ### Fixed
